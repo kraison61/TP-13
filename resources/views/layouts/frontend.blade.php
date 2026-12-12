@@ -47,11 +47,6 @@
     @endempty
     @yield('content')
 
-    {{-- ============ FINANCE ============ --}}
-    <x-frontend.finance />
-
-    {{-- ============ CONTACT ============ --}}
-    <x-frontend.contact />
     </main>
 
 {{-- ============ FOOTER ============ --}}
