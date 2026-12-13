@@ -11,9 +11,13 @@
     $warrantyLabel = match (true) {
         $isElectricalWiring, $isElectrician => 'รับประกัน 1 ปี',
         $isSolar => 'รับประกันงานติดตั้ง 2 ปี',
-        $isTreeRemoval, $isTreeTrim => 'รับประกันงาน 2 ปี',
+        $isTreeRemoval => 'รวมค่าขนทิ้งแล้ว',
+        $isTreeTrim => 'รับประกันงาน 2 ปี',
         default => 'รับประกัน 2 ปี',
     };
+    $heroAlt = $isTreeRemoval
+        ? 'ทีมงานธีรพงษ์ เซอร์วิส รับจ้างตัดต้นไม้ใหญ่พร้อมขนทิ้ง นนทบุรี'
+        : $service->title;
 @endphp
 
 {{-- ============ SERVICE HERO ============ --}}
@@ -54,10 +58,10 @@
 
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ config('company.line_official') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 font-semibold text-white shadow-lg shadow-navy-900/20 hover:bg-navy-900 transition">
-                    ขอใบเสนอราคาฟรี <x-icon name="arrow-right" />
+                    {{ $isTreeRemoval ? 'ส่งรูปทาง LINE ประเมินราคาฟรี' : 'ขอใบเสนอราคาฟรี' }} <x-icon name="arrow-right" />
                 </a>
                 <a href="tel:{{ $contactPhone['phone'] }}" data-placement="service-hero" class="inline-flex items-center gap-2 rounded-xl border border-navy-900 px-6 py-3.5 font-semibold text-navy-900 hover:bg-navy-900 hover:text-white transition">
-                    <x-icon name="telephone-fill" /> โทรปรึกษาช่าง
+                    <x-icon name="telephone-fill" /> โทรปรึกษาช่าง@if ($isTreeRemoval) {{ $contactPhone['phone_formatted'] }}@endif
                 </a>
             </div>
         </div>
@@ -66,11 +70,11 @@
             <div class="relative aspect-4/5 overflow-hidden rounded-2xl shadow-2xl shadow-navy-900/30">
                 @if ($service->img_1)
                     <img src="{{ Storage::disk('s3')->url($service->img_1) }}?width=900&format=webp&fit=cover"
-                         alt="{{ $service->title }}" width="800" height="1000" loading="eager" fetchpriority="high" decoding="async"
+                         alt="{{ $heroAlt }}" width="800" height="1000" loading="eager" fetchpriority="high" decoding="async"
                          class="h-full w-full object-cover" />
                 @else
                     <img src="https://images.unsplash.com/photo-1517089596392-fb9a9033e05b?w=900&q=80&auto=format&fit=crop"
-                         alt="{{ $service->title }}" width="800" height="1000" loading="eager" fetchpriority="high" decoding="async"
+                         alt="{{ $heroAlt }}" width="800" height="1000" loading="eager" fetchpriority="high" decoding="async"
                          class="h-full w-full object-cover" />
                 @endif
                 <div class="absolute inset-x-5 bottom-5 flex items-center gap-4 rounded-xl bg-white/95 backdrop-blur p-4 shadow-xl">
@@ -110,8 +114,8 @@
 
 {{-- ============ OVERVIEW + SCOPE ============ --}}
 <section class="mx-auto max-w-7xl px-4 sm:px-6 py-20 lg:py-24">
-    <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 min-w-0">
-        <div class="lg:col-span-7 min-w-0">
+    <div class="mx-auto flex max-w-4xl flex-col gap-12 lg:gap-16 min-w-0">
+        <div class="min-w-0">
             @if ($service->content)
                 <div class="service-content">
                     {!! $service->rendered_content !!}
@@ -124,7 +128,7 @@
             @endif
 
             @if ($service->scopes->isNotEmpty())
-                <h3 class="mt-10 text-xl font-bold text-navy-900">งานนี้รวมอะไรบ้าง</h3>
+                <{{ $isTreeRemoval ? 'p' : 'h3' }} class="mt-10 text-xl font-bold text-navy-900">งานนี้รวมอะไรบ้าง</{{ $isTreeRemoval ? 'p' : 'h3' }}>
                 <ul class="mt-4 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[15px] text-ink2">
                     @foreach ($service->scopes as $scope)
                         <li class="flex items-start gap-2.5 min-w-0">
@@ -136,8 +140,8 @@
             @endif
         </div>
 
-        <aside class="lg:col-span-5 min-w-0">
-            <div class="lg:sticky lg:top-[76px] rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        <aside class="mx-auto w-full max-w-2xl min-w-0">
+            <div class="rounded-2xl border border-line bg-surface p-5 sm:p-7">
                 <div class="flex items-end justify-between gap-3 min-w-0">
                     <div class="min-w-0">
                         <div class="text-[13px] text-muted">ราคาเริ่มต้น</div>
@@ -163,7 +167,7 @@
                     @elseif ($isSolar)
                         *ราคาเริ่มต้นสำหรับระบบบนหลังคาที่โครงสร้างรับน้ำหนักได้ ราคาจริงขึ้นกับชนิดหลังคา ระยะเดินสาย และสเปกอุปกรณ์ ส่งรูปหลังคากับบิลค่าไฟประเมินผ่าน LINE ได้ฟรี หากลงสำรวจหน้างาน เริ่มต้น 1,500 บาท และหักลดเมื่อว่าจ้าง
                     @elseif ($isTreeRemoval)
-                        *ราคาเริ่มต้นสำหรับโค่นต้นสูง 6–10 เมตร พื้นที่โล่ง รวมค่าเก็บกิ่งและขนทิ้งแล้ว ราคาจริงขึ้นกับความสูง ตำแหน่ง และทางเข้ารถ ส่งรูปประเมินผ่าน LINE ได้ฟรี หากลงสำรวจหน้างานจริง 1,500 บาท (หักคืนเมื่อจ้างงาน)
+                        *ราคาเริ่มต้นสำหรับต้นเล็กสูงไม่เกิน 6 เมตร เข้าถึงง่าย รวมค่าเก็บกิ่งและขนทิ้งแล้ว (ยังไม่รวม VAT) ราคาจริงขึ้นกับความสูง ตำแหน่ง และทางเข้ารถ ส่งรูปประเมินผ่าน LINE ได้ฟรี หากลงสำรวจหน้างานจริง 1,500 บาท (หักคืนเมื่อจ้างงาน)
                     @else
                         * ราคาจริงขึ้นกับหน้างาน ขนาด และวัสดุที่เลือก — ประเมินเบื้องต้นฟรีผ่าน LINE เมื่อส่งรูปและรายละเอียดครบ หากลงสำรวจหน้างานจริง {{ $surveyPrice ? \App\Support\ServicePriceRenderer::format($surveyPrice).' บาท' : 'เริ่มต้น 1,500 บาท' }} (หักลดเมื่อว่าจ้าง)
                     @endif
@@ -191,7 +195,10 @@
 </section>
 
 {{-- ============ PRICING TABLE ============ --}}
-<x-frontend.service.price-table :service="$service" />
+@unless ($isTreeRemoval)
+    {{-- tree-removal shows its price table inside the main content --}}
+    <x-frontend.service.price-table :service="$service" />
+@endunless
 
 {{-- ============ PROCESS ============ --}}
 <section class="bg-surface">

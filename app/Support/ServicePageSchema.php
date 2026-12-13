@@ -10,6 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 class ServicePageSchema
 {
+    /**
+     * Must match the "อัปเดตล่าสุด" line shown in the service content.
+     *
+     * @var array<string, string>
+     */
+    private const DATE_MODIFIED = [
+        'tree-removal' => '2026-12-13',
+    ];
+
     public static function graph(Service $service): array
     {
         $base = rtrim((string) config('app.url'), '/');
@@ -24,6 +33,11 @@ class ServicePageSchema
         }
 
         $graph[] = self::breadcrumbList($base, $service, $serviceUrl);
+
+        // Pages with a dated "last updated" line expose it as WebPage.dateModified.
+        if (isset(self::DATE_MODIFIED[$service->slug])) {
+            $graph[] = self::webPage($service, $serviceUrl);
+        }
 
         return [
             '@context' => 'https://schema.org',
@@ -236,6 +250,32 @@ class ServicePageSchema
                 ],
             ],
         ];
+    }
+
+    private static function webPage(Service $service, string $serviceUrl): array
+    {
+        $title = $service->meta_title ?: $service->title;
+
+        $node = [
+            '@type' => 'WebPage',
+            '@id' => $serviceUrl,
+            'url' => $serviceUrl,
+            'name' => $title,
+            'inLanguage' => 'th',
+            'about' => ['@id' => "{$serviceUrl}/#service"],
+            'publisher' => OrganizationSchema::reference(),
+            'dateModified' => self::DATE_MODIFIED[$service->slug],
+        ];
+
+        if ($service->meta_des) {
+            $node['description'] = trim(strip_tags($service->meta_des));
+        }
+
+        if ($service->created_at) {
+            $node['datePublished'] = $service->created_at->format('Y-m-d');
+        }
+
+        return $node;
     }
 
     private static function serviceImageUrl(Service $service): ?string
