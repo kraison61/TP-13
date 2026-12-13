@@ -95,6 +95,24 @@ class BlogController extends Controller
             $view->with('seo', $seo);
         }
 
+        if ($blog->slug === 'tree-cutting-service-root-removal') {
+            $seo = SeoMeta::forBlog($blog);
+            $seo['title'] = 'Tree Cutting Service: Cork & Cassia Tree Felling + Root Removal';
+            $seo['og']['title'] = $seo['title'];
+            $seo['twitter']['title'] = $seo['title'];
+            $seo['keywords'] = 'tree cutting service, tree felling, tree trimming, tree removal, stump and root removal, tree cutting near power lines';
+            $view->with('seo', $seo);
+        }
+
+        if ($blog->slug === 'ground-rod-installation-home') {
+            $seo = SeoMeta::forBlog($blog);
+            $seo['title'] = 'ตอกแท่งกราวด์ในบ้าน ทำยังไง ราคาเท่าไหร่ คู่มือปี 2569 | ธีรพงษ์';
+            $seo['og']['title'] = $seo['title'];
+            $seo['twitter']['title'] = $seo['title'];
+            $seo['keywords'] = 'ตอกแท่งกราวด์ในบ้าน, วิธีต่อสายกราวด์ไฟบ้าน, วิธีการตอกกราวด์แบบเดลต้า, วิธีต่อสายกราวด์ตู้คอนซูมเมอร์, ติดตั้งสายดินราคา';
+            $view->with('seo', $seo);
+        }
+
         return $view;
     }
 }
