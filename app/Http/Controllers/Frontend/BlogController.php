@@ -113,6 +113,15 @@ class BlogController extends Controller
             $view->with('seo', $seo);
         }
 
+        if ($blog->slug === 'expressway-fence-price') {
+            $seo = SeoMeta::forBlog($blog);
+            $seo['title'] = 'รั้วทางด่วน ราคา 2569 ต่อเมตร เทียบไทวัสดุ-โฮมโปร | ธีรพงษ์';
+            $seo['og']['title'] = $seo['title'];
+            $seo['twitter']['title'] = $seo['title'];
+            $seo['keywords'] = 'รั้วทางด่วน ราคา, รั้วทางด่วน ราคาต่อเมตร, รั้วทางด่วน ราคาถูก, รั้วทางด่วน ไทวัสดุ, รั้วทางด่วน โฮมโปร, รั้วทางด่วน 1.5 เมตร ราคา, รั้วทางด่วน สูง 2 เมตร ราคา';
+            $view->with('seo', $seo);
+        }
+
         return $view;
     }
 }
